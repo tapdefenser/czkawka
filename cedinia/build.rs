@@ -10,6 +10,9 @@ fn main() {
     // Compile Java helper classes to DEX when building for Android.
     // This follows the same pattern used by the Slint android-activity backend.
     if env::var("TARGET").unwrap_or_default().contains("android") {
+        // NDK r27 defaults to 4 KB pages without these linker flags.
+        println!("cargo:rustc-link-arg-cdylib=-Wl,-z,max-page-size=16384");
+        println!("cargo:rustc-link-arg-cdylib=-Wl,-z,common-page-size=16384");
         compile_android_java();
     }
 }

@@ -137,107 +137,127 @@ export component RetentionRulesScreen inherits Rectangle {
                 }
             }
 
-            if !root.show_folders : Flickable {
-                interactive: root.drag_source < 0;
+            if !root.show_folders : Rectangle {
                 vertical-stretch: 1;
-                content-width: self.width;
-                content-height: rule_list.preferred-height;
-                rule_list := VerticalLayout {
-                    width: parent.width;
-                    padding: 12px;
-                    spacing: root.row_spacing;
-                    Text {
-                        text: Translations.retention_help_text;
-                        font-size: Fonts.body;
-                        color: CediniaColors.text_secondary;
-                        wrap: word-wrap;
-                    }
-                    for rule[index] in RetentionRules.rows : Rectangle {
-                        height: root.row_height;
-                        border-radius: 8px;
-                        background: CediniaColors.bg_card;
-                        border-width: 1px;
-                        border-color: index == root.drag_target ? CediniaColors.accent : CediniaColors.border;
+                rule_scroll := Flickable {
+                    interactive: root.drag_source < 0;
+                    content-width: self.width;
+                    content-height: rule_list.preferred-height;
+                    rule_list := VerticalLayout {
+                        width: parent.width;
+                        padding: 12px;
+                        spacing: root.row_spacing;
+                        help := Text {
+                            text: Translations.retention_help_text;
+                            font-size: Fonts.body;
+                            color: CediniaColors.text_secondary;
+                            wrap: word-wrap;
+                        }
+                        for rule[index] in RetentionRules.rows : Rectangle {
+                            height: root.row_height;
+                            border-radius: 8px;
+                            background: CediniaColors.bg_card;
+                            border-width: 1px;
+                            border-color: index == root.drag_target ? CediniaColors.accent : CediniaColors.border;
 
-                        HorizontalLayout {
-                            padding-left: 6px;
-                            spacing: 4px;
-                            VerticalLayout {
-                                width: 44px;
-                                alignment: center;
-                                RuleCheckBox {
-                                    label: rule.title;
-                                    enabled: rule.available;
-                                    checked: rule.enabled;
-                                    toggled => { RetentionRules.edit_rule(index, RetentionRuleEdit.Toggle, 0); }
-                                }
-                            }
-                            Rectangle {
-                                horizontal-stretch: 1;
-                                accessible-role: button;
-                                accessible-label: rule.title + " " + rule.mode;
-                                accessible-enabled: rule.available;
-                                accessible-action-default => { if (rule.available) { mode_touch.clicked(); } }
-                                mode_touch := TouchArea {
-                                    enabled: rule.available;
-                                    clicked => {
-                                        if (rule.is_location_rule) {
-                                            root.show_folders = true;
-                                        } else {
-                                            RetentionRules.edit_rule(index, RetentionRuleEdit.SwitchMode, 0);
-                                        }
-                                    }
-                                }
+                            HorizontalLayout {
+                                padding-left: 6px;
+                                padding-right: 48px;
+                                spacing: 4px;
                                 VerticalLayout {
-                                    spacing: 3px;
+                                    width: 44px;
                                     alignment: center;
-                                    Text {
-                                        text: rule.title;
-                                        color: rule.available ? CediniaColors.text_primary : CediniaColors.text_secondary;
-                                        font-size: Fonts.label_lg;
-                                        overflow: elide;
+                                    RuleCheckBox {
+                                        label: rule.title;
+                                        enabled: rule.available;
+                                        checked: rule.enabled;
+                                        toggled => { RetentionRules.edit_rule(index, RetentionRuleEdit.Toggle, 0); }
                                     }
-                                    Text {
-                                        text: rule.mode + (rule.available ? "  ›" : "");
-                                        color: rule.enabled && rule.available ? CediniaColors.accent_light : CediniaColors.text_secondary;
-                                        font-size: Fonts.body;
-                                        overflow: elide;
+                                }
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    accessible-role: button;
+                                    accessible-label: rule.title + " " + rule.mode;
+                                    accessible-enabled: rule.available;
+                                    accessible-action-default => { if (rule.available) { mode_touch.clicked(); } }
+                                    mode_touch := TouchArea {
+                                        enabled: rule.available;
+                                        clicked => {
+                                            if (rule.is_location_rule) {
+                                                root.show_folders = true;
+                                            } else {
+                                                RetentionRules.edit_rule(index, RetentionRuleEdit.SwitchMode, 0);
+                                            }
+                                        }
+                                    }
+                                    VerticalLayout {
+                                        spacing: 3px;
+                                        alignment: center;
+                                        Text {
+                                            text: rule.title;
+                                            color: rule.available ? CediniaColors.text_primary : CediniaColors.text_secondary;
+                                            font-size: Fonts.label_lg;
+                                            overflow: elide;
+                                        }
+                                        Text {
+                                            text: rule.mode + (rule.available ? "  ›" : "");
+                                            color: rule.enabled && rule.available ? CediniaColors.accent_light : CediniaColors.text_secondary;
+                                            font-size: Fonts.body;
+                                            overflow: elide;
+                                        }
                                     }
                                 }
                             }
-                            Rectangle {
-                                width: 48px;
-                                background: drag.has-hover ? CediniaColors.accent_muted : transparent;
-                                Text {
-                                    text: "≡";
-                                    color: CediniaColors.text_secondary;
-                                    font-size: Fonts.display_sm;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
+                        }
+                    }
+                }
+
+                // Keep drag handles outside the Flickable so it cannot take their touch grabs.
+                Rectangle {
+                    width: 48px;
+                    x: parent.width - self.width - 12px;
+                    clip: true;
+                    for rule[index] in RetentionRules.rows : Rectangle {
+                        y: rule_scroll.content-y + help.y + help.height + root.row_spacing
+                            + index * (root.row_height + root.row_spacing);
+                        height: root.row_height;
+                        Rectangle {
+                            x: 4px;
+                            y: 4px;
+                            width: parent.width - 8px;
+                            height: parent.height - 8px;
+                            border-radius: 6px;
+                            background: drag.pressed && root.drag_source == index ? CediniaColors.accent_muted : transparent;
+                            Text {
+                                text: "≡";
+                                color: CediniaColors.text_secondary;
+                                font-size: Fonts.display_sm;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                        drag := TouchArea {
+                            pointer-event(event) => {
+                                if (event.kind == PointerEventKind.down) {
+                                    root.drag_source = index;
+                                    root.drag_target = index;
+                                    root.drag_start_y = self.mouse-y;
+                                } else if (root.drag_source == index && event.kind == PointerEventKind.up) {
+                                    let target = root.drag_target;
+                                    root.drag_source = -1;
+                                    root.drag_target = -1;
+                                    if (target != index) {
+                                        RetentionRules.edit_rule(index, RetentionRuleEdit.Move, target);
+                                    }
+                                } else if (root.drag_source == index && event.kind == PointerEventKind.cancel) {
+                                    root.drag_source = -1;
+                                    root.drag_target = -1;
                                 }
-                                drag := TouchArea {
-                                    pointer-event(event) => {
-                                        if (event.kind == PointerEventKind.down) {
-                                            root.drag_source = index;
-                                            root.drag_target = index;
-                                            root.drag_start_y = self.mouse-y;
-                                        } else if (event.kind == PointerEventKind.up) {
-                                            if (root.drag_source == index && root.drag_target != index) {
-                                                RetentionRules.edit_rule(index, RetentionRuleEdit.Move, root.drag_target);
-                                            }
-                                            root.drag_source = -1;
-                                            root.drag_target = -1;
-                                        } else if (event.kind == PointerEventKind.cancel) {
-                                            root.drag_source = -1;
-                                            root.drag_target = -1;
-                                        }
-                                    }
-                                    moved => {
-                                        if (root.drag_source == index) {
-                                            root.drag_target = clamp(index + round((self.mouse-y - root.drag_start_y)
-                                                / (root.row_height + root.row_spacing)), 0, RetentionRules.rows.length - 1);
-                                        }
-                                    }
+                            }
+                            moved => {
+                                if (root.drag_source == index) {
+                                    root.drag_target = clamp(index + round((self.mouse-y - root.drag_start_y)
+                                        / (root.row_height + root.row_spacing)), 0, RetentionRules.rows.length - 1);
                                 }
                             }
                         }
