@@ -5,6 +5,18 @@ use crate::{BigFilesSettings, DuplicateSettings, GeneralSettings, MainWindow, Sa
 
 pub(crate) fn translate_items(app: &MainWindow) {
     let t = app.global::<Translations>();
+    t.set_retention_title_text(flc!("retention_title").into());
+    t.set_retention_back_text(flc!("retention_back").into());
+    t.set_retention_done_text(flc!("retention_done").into());
+    t.set_retention_help_text(flc!("retention_help").into());
+    t.set_retention_folders_text(flc!("retention_folders").into());
+    t.set_retention_add_folder_text(flc!("retention_add_folder").into());
+    t.set_retention_remove_folder_text(flc!("retention_remove_folder").into());
+    t.set_retention_no_folders_text(flc!("retention_no_folders").into());
+    t.set_retention_save_failed_text(flc!("retention_save_failed").into());
+    t.set_retention_discard_text(flc!("retention_discard").into());
+    t.set_retention_applying_text(flc!("retention_applying").into());
+    t.set_retention_select_text(flc!("retention_select").into());
 
     t.set_tool_duplicate_files_text(flc!("tool_duplicate_files").into());
     t.set_tool_empty_folders_text(flc!("tool_empty_folders").into());

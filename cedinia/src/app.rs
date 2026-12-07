@@ -57,6 +57,15 @@ pub fn on_directory_picked(path: String, is_include: bool) {
     });
 }
 
+#[cfg(target_os = "android")]
+pub(crate) fn on_preferred_directory_picked(path: String) {
+    DIR_STATE.with(|cell| {
+        if let Some(window) = cell.borrow().as_ref().and_then(|(weak, ..)| weak.upgrade()) {
+            window.global::<crate::RetentionRules>().invoke_add_folder(path.into());
+        }
+    });
+}
+
 pub fn run_app() {
     setup_logger_cache();
 
@@ -281,6 +290,7 @@ fn run_app_inner(
     wire_permission(&window);
     wire_notification_settings(&window);
     wire_selection(&window, delete_tx, Rc::clone(&delete_stop));
+    crate::retention_rules::wire(&window);
     wire_directories(&window, included_dirs.clone(), excluded_dirs.clone(), referenced_dirs.clone());
     wire_collect_test(&window);
     wire_open_path(&window);
@@ -344,6 +354,11 @@ fn run_app_inner(
     });
 
     window.run().expect("Failed to run MainWindow");
+
+    let rules = window.global::<crate::RetentionRules>();
+    if rules.get_visible() {
+        rules.invoke_close(false);
+    }
 
     let current_settings = collect_settings_from_gui(&window);
     save_settings(&current_settings);

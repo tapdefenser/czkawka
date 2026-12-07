@@ -2,6 +2,7 @@ import { CediniaColors } from "../../globals/colors.slint";
 
 export component CircleIconButton {
     in property <string> emoji;
+    in property <string> a11y_label: root.emoji;
     in property <length> size: 40px;
     in property <length> emoji_font_size: 18px;
     in property <color>  tint: CediniaColors.text_secondary;
@@ -14,6 +15,9 @@ export component CircleIconButton {
     height: root.size;
 
     Rectangle {
+        accessible-role: button;
+        accessible-label: root.a11y_label;
+        accessible-action-default => { root.clicked(); }
         border-radius: root.size / 2;
         background: ta.has-hover ? root.hover_bg : transparent;
         ta := TouchArea {

@@ -3,6 +3,8 @@ import { CediniaColors } from "../globals/colors.slint";
 import { ActiveTool } from "../globals/common.slint";
 import { AppState } from "../globals/app_state.slint";
 import { Translations } from "../globals/translations.slint";
+import { RetentionRules } from "../globals/retention_rules.slint";
+import { CircleIconButton } from "../components/buttons/circle_icon_button.slint";
 
 component ToolCard {
     in property <string>  emoji;
@@ -29,6 +31,7 @@ component ToolCard {
         }
         HorizontalLayout {
             padding: 12px;
+            padding-right: root.tool == ActiveTool.DuplicateFiles ? 60px : 12px;
             spacing: 12px;
             alignment: LayoutAlignment.start;
 
@@ -63,12 +66,21 @@ component ToolCard {
                 }
             }
 
-            Text {
+            if root.tool != ActiveTool.DuplicateFiles : Text {
                 text: "›";
                 color: root.accent;
                 font-size: Fonts.display_sm;
                 vertical-alignment: TextVerticalAlignment.center;
             }
+        }
+        if root.tool == ActiveTool.DuplicateFiles : CircleIconButton {
+            x: parent.width - self.width - 6px;
+            y: 6px;
+            emoji: "⚙";
+            size: 44px;
+            tint: root.accent;
+            a11y_label: Translations.retention_title_text;
+            clicked => { RetentionRules.open(); }
         }
     }
 }

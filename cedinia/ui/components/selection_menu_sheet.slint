@@ -1,6 +1,7 @@
 import { Fonts } from "../globals/fonts.slint";
 import { CediniaColors } from "../globals/colors.slint";
 import { AppState } from "../globals/app_state.slint";
+import { RetentionRules } from "../globals/retention_rules.slint";
 import { Translations } from "../globals/translations.slint";
 import { ScrimDialog } from "scrim_dialog.slint";
 import { TouchButton } from "buttons/touch_button.slint";
@@ -27,103 +28,121 @@ export component SelectionMenuSheet inherits ScrimDialog {
         horizontal-alignment: TextHorizontalAlignment.center;
     }
 
-    TouchButton {
-        label: Translations.select_all_text;
-        min_h: 44px;
-        bg: CediniaColors.bg_surface;
-        fg: CediniaColors.text_primary;
-        horizontal-stretch: 1.0;
-        clicked => { AppState.select_all(); root.closed(); }
-    }
+    Flickable {
+        height: min(selection_options.preferred-height, max(44px, root.height - 116px));
+        content-width: self.width;
+        content-height: selection_options.preferred-height;
+        selection_options := VerticalLayout {
+            width: parent.width;
+            spacing: 6px;
+            TouchButton {
+                label: Translations.select_all_text;
+                min_h: 44px;
+                bg: CediniaColors.bg_surface;
+                fg: CediniaColors.text_primary;
+                horizontal-stretch: 1.0;
+                clicked => { AppState.select_all(); root.closed(); }
+            }
 
-    if root.is_grouped : TouchButton {
-        label: Translations.select_except_one_text;
-        min_h: 44px;
-        bg: CediniaColors.bg_surface;
-        fg: CediniaColors.accent_light;
-        horizontal-stretch: 1.0;
-        clicked => { AppState.select_all_except_one(); root.closed(); }
-    }
+            if root.is_grouped : TouchButton {
+                label: Translations.retention_select_text;
+                min_h: 44px;
+                bg: CediniaColors.bg_surface;
+                fg: CediniaColors.accent_light;
+                horizontal-stretch: 1.0;
+                clicked => { RetentionRules.select_files(); root.closed(); }
+            }
 
-    if root.has_size_select : TouchButton {
-        label: Translations.select_except_largest_text;
-        min_h: 44px;
-        bg: CediniaColors.bg_surface;
-        fg: CediniaColors.accent_light;
-        horizontal-stretch: 1.0;
-        clicked => { AppState.select_all_except_largest(); root.closed(); }
-    }
+            if root.is_grouped : TouchButton {
+                label: Translations.select_except_one_text;
+                min_h: 44px;
+                bg: CediniaColors.bg_surface;
+                fg: CediniaColors.accent_light;
+                horizontal-stretch: 1.0;
+                clicked => { AppState.select_all_except_one(); root.closed(); }
+            }
 
-    if root.has_size_select : TouchButton {
-        label: Translations.select_except_smallest_text;
-        min_h: 44px;
-        bg: CediniaColors.bg_surface;
-        fg: CediniaColors.accent_light;
-        horizontal-stretch: 1.0;
-        clicked => { AppState.select_all_except_smallest(); root.closed(); }
-    }
+            if root.has_size_select : TouchButton {
+                label: Translations.select_except_largest_text;
+                min_h: 44px;
+                bg: CediniaColors.bg_surface;
+                fg: CediniaColors.accent_light;
+                horizontal-stretch: 1.0;
+                clicked => { AppState.select_all_except_largest(); root.closed(); }
+            }
 
-    if root.has_size_select : TouchButton {
-        label: Translations.select_largest_text;
-        min_h: 44px;
-        bg: CediniaColors.bg_surface;
-        fg: CediniaColors.accent_light;
-        horizontal-stretch: 1.0;
-        clicked => { AppState.select_largest_per_group(); root.closed(); }
-    }
+            if root.has_size_select : TouchButton {
+                label: Translations.select_except_smallest_text;
+                min_h: 44px;
+                bg: CediniaColors.bg_surface;
+                fg: CediniaColors.accent_light;
+                horizontal-stretch: 1.0;
+                clicked => { AppState.select_all_except_smallest(); root.closed(); }
+            }
 
-    if root.has_size_select : TouchButton {
-        label: Translations.select_smallest_text;
-        min_h: 44px;
-        bg: CediniaColors.bg_surface;
-        fg: CediniaColors.accent_light;
-        horizontal-stretch: 1.0;
-        clicked => { AppState.select_smallest_per_group(); root.closed(); }
-    }
+            if root.has_size_select : TouchButton {
+                label: Translations.select_largest_text;
+                min_h: 44px;
+                bg: CediniaColors.bg_surface;
+                fg: CediniaColors.accent_light;
+                horizontal-stretch: 1.0;
+                clicked => { AppState.select_largest_per_group(); root.closed(); }
+            }
 
-    if root.has_resolution_select : TouchButton {
-        label: Translations.select_except_highest_res_text;
-        min_h: 44px;
-        bg: CediniaColors.bg_surface;
-        fg: CediniaColors.accent_light;
-        horizontal-stretch: 1.0;
-        clicked => { AppState.select_all_except_highest_resolution(); root.closed(); }
-    }
+            if root.has_size_select : TouchButton {
+                label: Translations.select_smallest_text;
+                min_h: 44px;
+                bg: CediniaColors.bg_surface;
+                fg: CediniaColors.accent_light;
+                horizontal-stretch: 1.0;
+                clicked => { AppState.select_smallest_per_group(); root.closed(); }
+            }
 
-    if root.has_resolution_select : TouchButton {
-        label: Translations.select_except_lowest_res_text;
-        min_h: 44px;
-        bg: CediniaColors.bg_surface;
-        fg: CediniaColors.accent_light;
-        horizontal-stretch: 1.0;
-        clicked => { AppState.select_all_except_lowest_resolution(); root.closed(); }
-    }
+            if root.has_resolution_select : TouchButton {
+                label: Translations.select_except_highest_res_text;
+                min_h: 44px;
+                bg: CediniaColors.bg_surface;
+                fg: CediniaColors.accent_light;
+                horizontal-stretch: 1.0;
+                clicked => { AppState.select_all_except_highest_resolution(); root.closed(); }
+            }
 
-    if root.has_resolution_select : TouchButton {
-        label: Translations.select_highest_res_text;
-        min_h: 44px;
-        bg: CediniaColors.bg_surface;
-        fg: CediniaColors.accent_light;
-        horizontal-stretch: 1.0;
-        clicked => { AppState.select_highest_resolution_per_group(); root.closed(); }
-    }
+            if root.has_resolution_select : TouchButton {
+                label: Translations.select_except_lowest_res_text;
+                min_h: 44px;
+                bg: CediniaColors.bg_surface;
+                fg: CediniaColors.accent_light;
+                horizontal-stretch: 1.0;
+                clicked => { AppState.select_all_except_lowest_resolution(); root.closed(); }
+            }
 
-    if root.has_resolution_select : TouchButton {
-        label: Translations.select_lowest_res_text;
-        min_h: 44px;
-        bg: CediniaColors.bg_surface;
-        fg: CediniaColors.accent_light;
-        horizontal-stretch: 1.0;
-        clicked => { AppState.select_lowest_resolution_per_group(); root.closed(); }
-    }
+            if root.has_resolution_select : TouchButton {
+                label: Translations.select_highest_res_text;
+                min_h: 44px;
+                bg: CediniaColors.bg_surface;
+                fg: CediniaColors.accent_light;
+                horizontal-stretch: 1.0;
+                clicked => { AppState.select_highest_resolution_per_group(); root.closed(); }
+            }
 
-    TouchButton {
-        label: Translations.invert_selection_text;
-        min_h: 44px;
-        bg: CediniaColors.bg_surface;
-        fg: CediniaColors.text_secondary;
-        horizontal-stretch: 1.0;
-        clicked => { AppState.invert_selection(); root.closed(); }
+            if root.has_resolution_select : TouchButton {
+                label: Translations.select_lowest_res_text;
+                min_h: 44px;
+                bg: CediniaColors.bg_surface;
+                fg: CediniaColors.accent_light;
+                horizontal-stretch: 1.0;
+                clicked => { AppState.select_lowest_resolution_per_group(); root.closed(); }
+            }
+
+            TouchButton {
+                label: Translations.invert_selection_text;
+                min_h: 44px;
+                bg: CediniaColors.bg_surface;
+                fg: CediniaColors.text_secondary;
+                horizontal-stretch: 1.0;
+                clicked => { AppState.invert_selection(); root.closed(); }
+            }
+        }
     }
 
     TouchButton {

@@ -15,8 +15,11 @@ import { HomeScreen } from "screens/home_screen.slint";
 import { DirectoriesScreen } from "screens/directories_screen.slint";
 import { TouchButton } from "components/buttons/touch_button.slint";
 import { Translations } from "globals/translations.slint";
+import { RetentionRules, RetentionRuleEdit, RetentionRuleRow } from "globals/retention_rules.slint";
+import { RetentionRulesScreen } from "screens/retention_rules_screen.slint";
+import { ScrimDialog } from "components/scrim_dialog.slint";
 
-export { AppState, DiskUsageRow, DiskUsageSettings, DiskUsageState, GeneralSettings, DuplicateSettings, SimilarImagesSettings, BigFilesSettings, SameMusicSettings, BrokenFilesSettings, BadNamesSettings, TemporaryFilesSettings, SimilarVideosSettings, Translations }
+export { AppState, DiskUsageRow, DiskUsageSettings, DiskUsageState, GeneralSettings, DuplicateSettings, SimilarImagesSettings, BigFilesSettings, SameMusicSettings, BrokenFilesSettings, BadNamesSettings, TemporaryFilesSettings, SimilarVideosSettings, Translations, RetentionRules, RetentionRuleEdit, RetentionRuleRow }
 export component MainWindow inherits Window {
     title: "Cedinia";
     background: CediniaColors.bg_primary;
@@ -221,6 +224,67 @@ export component MainWindow inherits Window {
         BottomNavBar {}
     }
 
+
+    if RetentionRules.visible : RetentionRulesScreen {
+        z: 110;
+        x: 0;
+        y: root.safe-area-insets.top;
+        width: root.width;
+        height: root.height - root.safe-area-insets.top - max(AppState.inset_bottom, root.safe-area-insets.bottom);
+    }
+
+    if RetentionRules.busy : ScrimDialog {
+        z: 120;
+        dismissible: false;
+        Text {
+            text: Translations.retention_applying_text;
+            color: CediniaColors.text_primary;
+            font-size: Fonts.body_lg;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        TouchButton {
+            label: Translations.cancel_text;
+            bg: CediniaColors.bg_surface;
+            fg: CediniaColors.text_primary;
+            min_h: 44px;
+            clicked => { RetentionRules.cancel_selection(); }
+        }
+    }
+
+    if RetentionRules.notice != "" && !RetentionRules.visible : Rectangle {
+        z: 130;
+        width: min(root.width - 32px, max(144px, notice_measure.preferred-width + 32px));
+        height: notice_text.preferred-height + 20px;
+        x: (root.width - self.width) / 2;
+        y: root.height - max(AppState.inset_bottom, root.safe-area-insets.bottom) - 72px - self.height;
+        border-radius: 12px;
+        background: CediniaColors.bg_elevated;
+        border-width: 1px;
+        border-color: CediniaColors.border;
+        notice_measure := Text {
+            x: -10000px;
+            y: -10000px;
+            height: 0px;
+            text: RetentionRules.notice;
+            font-size: Fonts.body_lg;
+        }
+        notice_text := Text {
+            width: parent.width - 24px;
+            text: RetentionRules.notice;
+            color: CediniaColors.text_primary;
+            font-size: Fonts.body_lg;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            wrap: word-wrap;
+            accessible-role: text;
+        }
+    }
+    Timer {
+        interval: 3s;
+        running: RetentionRules.notice != "";
+        triggered => { RetentionRules.notice = ""; }
+    }
 
     // Image Compare overlay (full-screen, above all normal content)
     if AppState.compare_visible: ImageCompareOverlay {

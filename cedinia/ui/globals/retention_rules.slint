@@ -1,0 +1,27 @@
+export enum RetentionRuleEdit { Toggle, SwitchMode, Move }
+
+export struct RetentionRuleRow {
+    title: string,
+    mode: string,
+    enabled: bool,
+    available: bool,
+    is_location_rule: bool,
+}
+
+export global RetentionRules {
+    in-out property <bool> visible: false;
+    in-out property <bool> busy: false;
+    in-out property <string> error;
+    in-out property <string> notice;
+    in-out property <[RetentionRuleRow]> rows;
+    in-out property <[string]> folders;
+
+    callback open();
+    callback close(bool);
+    callback edit_rule(int, RetentionRuleEdit, int);
+    callback pick_folder();
+    callback add_folder(string);
+    callback remove_folder(int);
+    callback select_files();
+    callback cancel_selection();
+}

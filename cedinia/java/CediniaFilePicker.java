@@ -11,11 +11,13 @@ import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.PowerManager;
 import android.provider.DocumentsContract;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
@@ -382,6 +384,39 @@ public class CediniaFilePicker {
     }
 
     /** Launch the folder picker for an "include" directory (no initial path). */
+    public static String primaryStoragePath(Activity activity) {
+        return Environment.getExternalStorageDirectory().getAbsolutePath();
+    }
+
+    public static String indexedMediaPaths(Activity activity) {
+        String pathColumn = MediaStore.MediaColumns.DATA;
+        String mediaType = MediaStore.Files.FileColumns.MEDIA_TYPE;
+        String[] types = {
+            Integer.toString(MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE),
+            Integer.toString(MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO),
+            Integer.toString(MediaStore.Files.FileColumns.MEDIA_TYPE_AUDIO),
+        };
+        StringBuilder paths = new StringBuilder();
+        try (Cursor cursor = activity.getContentResolver().query(
+                MediaStore.Files.getContentUri("external"), new String[]{pathColumn},
+                mediaType + " IN (?, ?, ?)", types, null)) {
+            if (cursor == null) {
+                throw new IllegalStateException("MediaStore did not return a cursor");
+            }
+            while (cursor.moveToNext()) {
+                String path = cursor.getString(0);
+                if (path != null && !path.isEmpty()) {
+                    paths.append(path).append('\0');
+                }
+            }
+        }
+        return paths.toString();
+    }
+
+    public static void pickPreferredDirectory(Activity activity) {
+        CediniaPickerFragment.launchPreferred(activity);
+    }
+
     public static void pickIncludeDirectory(Activity activity) {
         Log.i(TAG, "pickIncludeDirectory called, API=" + Build.VERSION.SDK_INT
                 + " activity=" + activity.getClass().getName());
@@ -539,7 +574,9 @@ public class CediniaFilePicker {
             String volume = parts[0];
             String subPath = parts[1];
             String root;
-            if ("primary".equalsIgnoreCase(volume) || "home".equalsIgnoreCase(volume)) {
+            if ("home".equalsIgnoreCase(volume)) {
+                root = "/sdcard/" + Environment.DIRECTORY_DOCUMENTS;
+            } else if ("primary".equalsIgnoreCase(volume)) {
                 root = "/sdcard";
             } else {
                 root = "/storage/" + volume;
@@ -561,4 +598,5 @@ public class CediniaFilePicker {
      * Rust registers the native implementation at startup.
      */
     public static native void onDirectoryPicked(String path, boolean isInclude);
+    public static native void onPreferredDirectoryPicked(String path);
 }

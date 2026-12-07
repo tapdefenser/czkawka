@@ -1,3 +1,6 @@
+use std::collections::HashSet;
+use std::path::PathBuf;
+
 use jni_high::{BridgeResultExt, android_bridge};
 
 android_bridge! {
@@ -8,6 +11,9 @@ android_bridge! {
 
         static fn pick_include_directory(start_path: &str);
         static fn pick_exclude_directory(start_path: &str);
+        static fn pick_preferred_directory();
+        static fn primary_storage_path() -> String;
+        static fn indexed_media_paths() -> String;
         static fn open_url(url: &str);
         static fn open_file(path: &str);
         static fn open_folder(path: &str);
@@ -19,6 +25,7 @@ android_bridge! {
         static fn request_storage_permission();
 
         callback fn on_directory_picked(path: String, is_include: bool);
+        callback fn on_preferred_directory_picked(path: String);
     }
 }
 
@@ -29,6 +36,29 @@ pub fn init() {
         })
         .expect("invoke_from_event_loop failed in on_directory_picked");
     });
+    FilePicker::set_on_preferred_directory_picked(|path| {
+        if let Err(error) = slint::invoke_from_event_loop(move || crate::app::on_preferred_directory_picked(path)) {
+            log::debug!("Cannot display the selected preferred folder: {error}");
+        }
+    });
+}
+
+pub(crate) fn pick_preferred_directory() {
+    FilePicker::pick_preferred_directory().log_err("pick_preferred_directory");
+}
+
+pub(crate) fn primary_storage_path() -> Option<PathBuf> {
+    FilePicker::primary_storage_path()
+        .map(PathBuf::from)
+        .map_err(|error| log::warn!("Cannot determine primary Android storage: {error:?}"))
+        .ok()
+}
+
+pub(crate) fn indexed_media_paths() -> Option<HashSet<PathBuf>> {
+    FilePicker::indexed_media_paths()
+        .map(|paths| paths.split('\0').filter(|path| !path.is_empty()).map(PathBuf::from).collect())
+        .map_err(|error| log::warn!("Cannot read MediaStore for retention rules: {error:?}"))
+        .ok()
 }
 
 pub fn launch_pick_directory(is_include: bool, start_path: &str) {

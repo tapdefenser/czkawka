@@ -2,6 +2,46 @@
 
 # App / top bar titles
 tool_duplicate_files = Duplicates
+retention_title = File retention rules
+retention_back = Back
+retention_done = Done
+retention_help = Rules are applied from top to bottom. Drag to reorder, or tap a rule to change its mode.
+retention_folders = Preferred folders
+retention_add_folder = Add folder
+retention_remove_folder = Remove folder
+retention_no_folders = No preferred folders set
+retention_save_failed = Could not save the rules. Try again or discard your changes.
+retention_discard = Discard changes
+retention_applying = Applying retention rules...
+retention_select = Select by rules
+retention_duplicate_type = Duplicate type
+retention_preferred_location = Preferred location
+retention_media_index = Media index
+retention_storage_location = Storage location
+retention_folder_depth = Folder depth
+retention_modification_date = Modification date
+retention_file_size = File size
+retention_exact = Keep exact matches
+retention_similar = Keep similar files
+retention_indexed = Keep indexed files
+retention_unindexed = Keep unindexed files
+retention_internal = Keep files on internal storage
+retention_external = Keep files on external storage
+retention_shallow = Keep files in shallower folders
+retention_deep = Keep files in deeper folders
+retention_older = Keep older files
+retention_newer = Keep newer files
+retention_larger = Keep larger files
+retention_smaller = Keep smaller files
+retention_android_only = Available on Android
+retention_invalid_folder = Choose an accessible folder on this device.
+retention_saved = Rules saved
+retention_enable_rule = Enable a retention rule first.
+retention_folder_count =
+    { $count ->
+        [one] One preferred folder
+       *[other] { $count } preferred folders
+    }
 tool_empty_folders = Empty Folders
 tool_similar_images = Similar Images
 tool_empty_files = Empty Files

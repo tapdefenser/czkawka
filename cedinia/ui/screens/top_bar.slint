@@ -1,7 +1,10 @@
 import { Fonts } from "../globals/fonts.slint";
 import { CediniaColors } from "../globals/colors.slint";
 import { AppState } from "../globals/app_state.slint";
-import { ScanState } from "../globals/common.slint";
+import { ActiveTool, ScanState } from "../globals/common.slint";
+import { RetentionRules } from "../globals/retention_rules.slint";
+import { Translations } from "../globals/translations.slint";
+import { CircleIconButton } from "../components/buttons/circle_icon_button.slint";
 
 export component TopAppBar {
     in property <string> title: "Cedinia";
@@ -16,7 +19,7 @@ export component TopAppBar {
         HorizontalLayout {
             height: parent.height;
             padding-left: 16px;
-            padding-right: 12px;
+            padding-right: AppState.active_tool == ActiveTool.DuplicateFiles ? 64px : 12px;
             spacing: 10px;
             alignment: LayoutAlignment.start;
         
@@ -42,6 +45,7 @@ export component TopAppBar {
                         color: CediniaColors.accent_light;
                         font-size: Fonts.title_lg;
                         font-weight: Fonts.bold;
+                        overflow: elide;
                     }
                     if AppState.scan_state == ScanState.Scanning : Rectangle {
                         width: 10px;
@@ -63,6 +67,15 @@ export component TopAppBar {
                     overflow: elide;
                 }
             }
+        }
+        if AppState.active_tool == ActiveTool.DuplicateFiles : CircleIconButton {
+            x: parent.width - self.width - 12px;
+            y: (parent.height - self.height) / 2;
+            emoji: "⚙";
+            size: 44px;
+            tint: CediniaColors.accent_light;
+            a11y_label: Translations.retention_title_text;
+            clicked => { RetentionRules.open(); }
         }
     }
 }

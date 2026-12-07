@@ -260,7 +260,7 @@ pub(crate) fn get_model_for_tool(win: &MainWindow, tool: ActiveTool) -> ModelRc<
     }
 }
 
-fn sync_gallery_if_similar(win: &MainWindow, tool: ActiveTool) {
+pub(crate) fn sync_gallery_if_similar(win: &MainWindow, tool: ActiveTool) {
     if tool == ActiveTool::SimilarImages {
         sync_gallery_checked_from_flat(win);
     }

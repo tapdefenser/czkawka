@@ -24,6 +24,7 @@ chrono = "0.4"
 filetime = "0.2"
 serde = "1.0"
 serde_json = "1.0"
+tempfile = "3"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 xxhash-rust = { version = "0.8", features = ["xxh3"] }
 

@@ -1,16 +1,24 @@
 use slint::{Model, ModelRc, VecModel};
 
 use crate::FileEntry;
-use crate::common::{INT_IDX_SIZE_HI, INT_IDX_SIZE_LO, IntDataSimilarImages, STR_IDX_NAME, STR_IDX_PATH};
+use crate::common::{INT_IDX_MOD_HI, INT_IDX_MOD_LO, INT_IDX_SIZE_HI, INT_IDX_SIZE_LO, IntDataSimilarImages, STR_IDX_NAME, STR_IDX_PATH};
 
 pub(crate) fn vm_of(model: &ModelRc<FileEntry>) -> &VecModel<FileEntry> {
     model.as_any().downcast_ref::<VecModel<FileEntry>>().expect("FileEntry model must be backed by a VecModel")
 }
 
 pub(crate) fn size_from_entry(e: &FileEntry) -> u64 {
-    let hi = get_val_int(e, INT_IDX_SIZE_HI) as u64;
-    let lo = get_val_int(e, INT_IDX_SIZE_LO) as u64;
-    (hi << 32) | (lo & 0xFFFF_FFFF)
+    u64_from_entry(e, INT_IDX_SIZE_HI, INT_IDX_SIZE_LO)
+}
+
+pub(crate) fn modified_from_entry(e: &FileEntry) -> u64 {
+    u64_from_entry(e, INT_IDX_MOD_HI, INT_IDX_MOD_LO)
+}
+
+fn u64_from_entry(e: &FileEntry, hi: usize, lo: usize) -> u64 {
+    let hi = get_val_int(e, hi) as u32;
+    let lo = get_val_int(e, lo) as u32;
+    (u64::from(hi) << 32) | u64::from(lo)
 }
 
 pub(crate) fn get_val_str(e: &FileEntry, idx: usize) -> String {

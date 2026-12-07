@@ -10,6 +10,6 @@ pub(crate) use misc::{
     wire_save_settings_now,
 };
 pub(crate) use scan::wire_scan;
-pub(crate) use selection::{get_model_for_tool, wire_selection};
+pub(crate) use selection::{get_model_for_tool, sync_gallery_if_similar, wire_selection};
 
 pub(crate) use crate::file_actions::DeleteEvent;

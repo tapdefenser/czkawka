@@ -12,6 +12,7 @@ mod file_picker_android;
 pub mod localizer_cedinia;
 mod model;
 mod notifications;
+mod retention_rules;
 mod scan_runner;
 mod scanners;
 mod set_initial_gui_infos;

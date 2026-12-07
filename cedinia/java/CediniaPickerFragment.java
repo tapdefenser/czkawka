@@ -29,11 +29,21 @@ public class CediniaPickerFragment extends Fragment {
      *                   or empty string / null to use the picker's default location.
      */
     static void launch(final Activity activity, final boolean isInclude, final String startPath) {
+        launch(activity, isInclude, false, startPath);
+    }
+
+    static void launchPreferred(final Activity activity) {
+        launch(activity, true, true, "");
+    }
+
+    private static void launch(final Activity activity, final boolean isInclude,
+                               final boolean isPreferred, final String startPath) {
         Log.i(TAG, "launch: isInclude=" + isInclude + " startPath='" + startPath + "'");
         final CediniaPickerFragment frag = new CediniaPickerFragment();
         frag.mIsInclude = isInclude;
+        frag.mIsPreferred = isPreferred;
         frag.mStartPath = (startPath != null) ? startPath : "";
-        final String tag = "cedinia_picker_" + (isInclude ? "inc" : "exc");
+        final String tag = "cedinia_picker_" + (isPreferred ? "preferred" : isInclude ? "inc" : "exc");
         // Run on the UI thread in case we are called from a background thread.
         activity.runOnUiThread(new Runnable() {
             @Override
@@ -57,6 +67,7 @@ public class CediniaPickerFragment extends Fragment {
     }
 
     private boolean mIsInclude;
+    private boolean mIsPreferred;
     private String  mStartPath = "";
     /** Guard so the SAF intent is only fired once even if onStart() is re-entered. */
     private boolean mPickerLaunched;
@@ -109,14 +120,18 @@ public class CediniaPickerFragment extends Fragment {
                 Uri treeUri = data.getData();
                 if (treeUri != null) {
                     Activity act = getActivity();
-                    if (act != null) {
+                    if (act != null && !mIsPreferred) {
                         CediniaFilePicker.persistPermission(act, treeUri);
                     }
                     String path = CediniaFilePicker.resolveTreeUriToPath(treeUri);
                     boolean isInclude = (requestCode == REQ_INCLUDE);
                     Log.i(TAG, "onActivityResult: resolved path='" + path
                             + "' isInclude=" + isInclude);
-                    CediniaFilePicker.onDirectoryPicked(path, isInclude);
+                    if (mIsPreferred) {
+                        CediniaFilePicker.onPreferredDirectoryPicked(path);
+                    } else {
+                        CediniaFilePicker.onDirectoryPicked(path, isInclude);
+                    }
                 } else {
                     Log.w(TAG, "onActivityResult: treeUri is null");
                 }
